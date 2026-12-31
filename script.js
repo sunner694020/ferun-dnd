@@ -238,3 +238,72 @@ function renderTeam(){
 }
 initCreateModal();
 updateHUD();
+// ===== 1. 中央浮動字幕函式 =====
+function showCenterSubtitle(text, duration = 1800) {
+  if (!text || !text.trim()) return;
+  let toast = document.getElementById('center-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'center-toast';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = text.trim();
+  toast.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+  }, duration);
+}
+
+// ===== 2. 歡迎旁白 & 創角後狀態引導 =====
+function insertWelcomeBanner() {
+  if (document.getElementById('welcome-guide')) return;
+  const div = document.createElement('div');
+  div.id = 'welcome-guide';
+  div.className = 'guide-banner';
+  div.innerHTML = `
+    <div><b>【費倫大陸旁白】</b>歡迎你，旅人。在踏入這片暗黑沙盒世界之前，請先設定你的<b>種族、職業與初始屬性</b>，完成後即可展開冒險。</div>
+  `;
+  document.body.prepend(div);
+}
+
+function showMainGuide() {
+  if (document.getElementById('main-guide')) return;
+  const welcome = document.getElementById('welcome-guide');
+  if (welcome) welcome.remove();
+
+  const div = document.createElement('div');
+  div.id = 'main-guide';
+  div.className = 'guide-banner';
+  div.innerHTML = `
+    <div><b>【當前狀態】</b>待機中（準備冒險）<br>
+    <b>【介面導覽】</b>請看螢幕<b>最下方三個按鈕</b>：<br>
+    • <b>戰鬥介面</b>：探索、遭遇敵人與施放技能<br>
+    • <b>城／村莊</b>：接任務、休息與黑市交易<br>
+    • <b>團隊資料</b>：查看裝備、隨從與屬性</div>
+    <button onclick="this.parentElement.remove()">我知道了</button>
+  `;
+  document.body.prepend(div);
+}
+
+// ===== 3. 自動啟動與監聽 =====
+window.addEventListener('DOMContentLoaded', () => {
+  insertWelcomeBanner();
+
+  // 自動監聽下方戰鬥訊息框，有新文字就同步彈到中央
+  const logBox = document.querySelector('#log, #battle-log, #combat-log, .log, #game-log');
+  if (logBox) {
+    new MutationObserver(() => {
+      const lastLine = logBox.lastElementChild?.textContent || logBox.textContent.split('\n').pop();
+      if (lastLine) showCenterSubtitle(lastLine);
+    }).observe(logBox, { childList: true, subtree: true });
+  }
+
+  // 當玩家按下包含「開始」或「進入」的創角按鈕後，自動切換成主畫面導覽
+  document.body.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (btn && /開始|進入|建立|出發/.test(btn.textContent)) {
+      setTimeout(showMainGuide, 300);
+    }
+  });
+});

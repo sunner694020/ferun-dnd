@@ -1,0 +1,121 @@
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+
+<div id="modal-create" class="modal">
+  <div class="panel" style="width:92%;max-width:420px;border-color:var(--gold);">
+    <div class="panel-title"><span class="c-gold">✨ 角色創建（費倫暗黑沙盒）</span></div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <input id="c-name" type="text" placeholder="輸入角色名稱" value="卡魯" />
+      <select id="c-class"></select>
+      <select id="c-branch"></select>
+      <select id="c-align"></select>
+      <select id="c-armor">
+        <option value="cloth">無甲／布甲（無施法干擾）</option>
+        <option value="leather">皮甲（輕微干擾）</option>
+        <option value="metal">金屬甲（高防／法術 MP+1）</option>
+      </select>
+      <button class="gold" onclick="confirmCreateHero()">⚔️ 踏入費倫大陸（開始冒險）</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="title">費倫暗黑沙盒 D&amp;D</div>
+  <div class="top-stats">
+    <span>💰<b id="hud-gold">180</b></span>
+    <span>🍞<b id="hud-food">6</b>天</span>
+    <span>🏹<b id="hud-arrows">15</b></span>
+    <span>🧪<b id="hud-pot">3</b></span>
+  </div>
+</header>
+
+<section id="tab-combat" class="tab-view active">
+  <div class="panel">
+    <div class="panel-title"><span>先攻順序</span><span id="combat-status" class="c-gold">待機中</span></div>
+    <div id="init-bar" class="init-bar"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title"><span>我方陣型（左）</span><span>敵方陣型（右）</span></div>
+    <div class="bf-grid">
+      <div class="row-label">▲ 前 排（自動嘲諷｜召喚物自動歸前排）</div>
+      <div id="bf-ally-front" class="bf-col"></div><div id="bf-enemy-front" class="bf-col"></div>
+      <div class="row-label">◆ 中 排（遊蕩／遊俠／牧師／主攻線）</div>
+      <div id="bf-ally-mid" class="bf-col"></div><div id="bf-enemy-mid" class="bf-col"></div>
+      <div class="row-label">▼ 後 排（法系／遠程指揮線）</div>
+      <div id="bf-ally-back" class="bf-col"></div><div id="bf-enemy-back" class="bf-col"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-title"><span>主角 6 格技能／法術欄</span><span id="hero-mp-lbl" class="c-mp">MP 0/0</span></div>
+    <div id="skill-buttons" class="btn-grid-2"></div>
+    <div class="btn-grid-3" style="margin-top:8px;">
+      <button class="primary" onclick="usePotionInCombat()">🧪 喝藥水</button>
+      <button class="gold" onclick="startShortRest()">🔥 短休回魔</button>
+      <button onclick="startEncounter(false)">⚔️ 遭遇首領戰</button>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-title"><span>戰況日誌</span><button class="sm-btn" onclick="clearLog()">清空</button></div>
+    <div id="log-box" class="log-box"></div>
+  </div>
+</section>
+
+<section id="tab-town" class="tab-view">
+  <div class="panel">
+    <div class="panel-title"><span id="loc-header">📍 中央平原（城裡）</span><span id="loc-price-tag" class="c-ok">物價 1.0x</span></div>
+    <div class="btn-grid-2" style="margin-bottom:8px;">
+      <button class="primary" onclick="openTownSub('board')">📋 公佈欄（任務）</button>
+      <button class="primary" onclick="openTownSub('supply')">🎒 補給雜貨</button>
+      <button id="btn-market" class="gold" onclick="openTownSub('market')">🏛️ 拍賣會</button>
+      <button id="btn-recruit" class="gold" onclick="openTownSub('recruit')">🛡️ 專屬職業公會</button>
+    </div>
+    <div id="town-sub-panel"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title"><span>🗺️ 六大區域跨區移動（每日 1d20）</span></div>
+    <div class="btn-grid-2" style="margin-bottom:6px;">
+      <select id="travel-dest"></select>
+      <select id="travel-mount">
+        <option value="walk">步行（6 天／免費）</option>
+        <option value="horse">騎馬（4 天／80G）</option>
+        <option value="wagon">馬車（3 天／180G）</option>
+        <option value="fly">飛行坐騎（1 天／200G）</option>
+      </select>
+    </div>
+    <button class="gold" style="width:100%;" onclick="travelRegion()">🚀 啟程移動（逐日擲 1d20）</button>
+    <div id="travel-log" class="log-box" style="height:85px;margin-top:6px;"></div>
+  </div>
+</section>
+
+<section id="tab-team" class="tab-view">
+  <div class="panel">
+    <div class="panel-title"><span>主角檔案（Lv.1–20｜兼職／轉職）</span><span id="hero-lv-lbl" class="c-gold">Lv.1</span></div>
+    <div id="hero-profile"></div>
+    <div class="btn-grid-2" style="margin-top:8px;">
+      <select id="sel-hero-class"></select>
+      <select id="sel-hero-branch"></select>
+    </div>
+    <div class="btn-grid-2" style="margin-top:6px;">
+      <button class="primary" onclick="doClassChange('multiclass')">兼職（並存／不可進階）</button>
+      <button class="gold" onclick="doClassChange('switch')">轉職（保留技能／可進階）</button>
+    </div>
+    <div class="btn-grid-2" style="margin-top:6px;">
+      <button onclick="gainXP(100)">✨ 測試升級 (+100 EXP)</button>
+      <button class="danger" onclick="resetHero()">🔄 重新創角</button>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-title"><span>📚 主角裝備與防具材質</span></div>
+    <div id="hero-equip"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title"><span>👥 隊伍隨從（上限 5 人＋臨時第 6 人）</span></div>
+    <div id="team-list"></div>
+  </div>
+</section>
+
+<nav class="bottom-nav">
+  <button id="nav-combat" class="active" onclick="switchTab('combat')"><span>⚔️</span><span>戰鬥介面</span></button>
+  <button id="nav-town" onclick="switchTab('town')"><span>🏰</span><span>城／村鎮</span></button>
+  <button id="nav-team" onclick="switchTab('team')"><span>🛡️</span><span>團隊資料</span></button>
+</nav>
